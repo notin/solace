@@ -11,12 +11,16 @@
 2. **Runtime Validation** (`src/validator.ts`):
    - Custom `isAdvocate` type guard function for runtime type checking
    - Proper validation of all required fields
-   - Array type checking for specialties
-   - Used effectively in the frontend to validate API responses
+   - Array type checking for specialties (validates that all items are strings)
+   - Handles optional fields (`id`, `createdAt`) appropriately
+   - **API-Layer Validation**: Validation is performed at the API boundary, ensuring invalid data never reaches the client
 
 3. **Type-Safe API Integration**:
-   - Frontend uses the validator to ensure data integrity before setting state
-   - Prevents runtime errors from invalid data structures
+   - **Validation at the API layer**: Both GET and POST endpoints validate data before sending responses or inserting into the database
+   - **Single source of truth**: Validation logic centralized in the API layer, reducing duplication
+   - **Better security**: Invalid data is caught and rejected at the server boundary
+   - **Proper error responses**: API returns appropriate HTTP status codes (400 for bad requests, 500 for server errors)
+   - Frontend trusts validated API responses, simplifying client-side code
 
 ### Frontend Excellence
 
@@ -52,8 +56,9 @@ const formatPhoneNumber = (num: number) => {
 
 #### 5. Error Handling
 - **Error state management**: Proper error state with user-friendly messages
-- **API response validation**: Validates response structure before using data
-- **Graceful degradation**: Handles invalid responses without crashing
+- **Trusted API responses**: Client trusts validated API responses (validation happens server-side)
+- **Graceful degradation**: Handles API errors with try-catch blocks and displays user-friendly error messages
+- **Proper error propagation**: API errors are properly caught and displayed to users
 
 #### 6. User Experience Features
 - **Refresh Data button**: Allows users to manually refresh data
@@ -67,16 +72,20 @@ const formatPhoneNumber = (num: number) => {
 
 #### 1. GET `/api/advocates` Route
 -  **Proper error handling**: Try-catch blocks with appropriate error responses
+-  **Data validation**: Validates all records returned from database before sending to client
 -  **Consistent response format**: Returns `{ data }` structure
 -  **HTTP status codes**: Correct use of 200 for success, 500 for errors
 -  **Empty array handling**: Handles empty results gracefully
 -  **Database abstraction**: Clean use of Drizzle ORM
+-  **API-layer validation**: Ensures data integrity at the server boundary
 
 #### 2. POST `/api/seed` Route
 -  **Error handling**: Proper try-catch with error responses
+-  **Input validation**: Validates all seed data before database insertion
 -  **Uses Drizzle ORM**: Clean database operations
 -  **Success response**: Clear success message
 -  **Error logging**: Logs errors for debugging
+-  **Proper status codes**: Returns 400 for validation errors, 500 for database errors
 
 ###  Database Implementation
 
@@ -106,12 +115,21 @@ The application is **fully functional** and demonstrates:
 
 1. **Complete Feature Set**: Search, sort, display, and refresh functionality
 2. **Type Safety**: End-to-end type safety from database to UI
-3. **Error Handling**: Proper error handling at multiple layers
-4. **User Experience**: Polished UI with formatting and interactive features
-5. **Code Quality**: Clean, maintainable, and well-organized code
-6. **Modern Practices**: Uses current best practices for Next.js and React
+3. **API-Layer Validation**: Validation performed at the API boundary for better security and data integrity
+4. **Error Handling**: Proper error handling at multiple layers with appropriate HTTP status codes
+5. **User Experience**: Polished UI with formatting and interactive features
+6. **Code Quality**: Clean, maintainable, and well-organized code
+7. **Modern Practices**: Uses current best practices for Next.js and React
+8. **Architectural Best Practices**: Validation at the API layer ensures single source of truth and better security
 
-The codebase shows **strong engineering practices** and attention to detail. The implementation of phone number formatting, comprehensive search, and proper memoization demonstrates thoughtful consideration of both functionality and performance.
+The codebase shows **strong engineering practices** and attention to detail. The implementation of phone number formatting, comprehensive search, proper memoization, and API-layer validation demonstrates thoughtful consideration of both functionality, performance, and security.
+
+**Recent Architectural Improvement**: Validation has been moved to the API layer, following best practices for Next.js applications where the API and UI are in the same project. This provides:
+- **Single source of truth**: Validation logic centralized at the API boundary
+- **Better security**: Invalid data is rejected before reaching the client
+- **Smaller client bundle**: Validation code stays server-side
+- **Proper error handling**: API returns appropriate HTTP status codes (400/500)
+- **Cleaner client code**: Frontend can trust validated API responses
 
 ---
 
@@ -161,9 +179,12 @@ The following suggestions are **optional improvements** that could further enhan
 ### Validation Enhancements
 
 #### Enhanced Validator
-- Add validation for array contents (ensure specialties are strings)
+- ✅ **Already implemented**: Array contents validation (ensures specialties are strings)
+- ✅ **Already implemented**: Optional field handling (`id`, `createdAt`)
+- ✅ **Already implemented**: API-layer validation for both GET and POST endpoints
 - Add validation for edge cases (empty strings, negative numbers)
 - Consider validating phone number format
+- Consider validating phone number length/range
 
 ### General Improvements
 
@@ -213,8 +234,9 @@ The application is **production-ready** and functional. The enhancement opportun
 **Key Strengths:**
 -  Type-safe, well-structured code
 -  Excellent user experience features
--  Proper error handling and validation
+-  Proper error handling and validation at the API layer
 -  Performance optimizations (memoization)
 -  Clean, maintainable architecture
+-  API-layer validation for better security and data integrity
 
 The work demonstrates strong technical skills and understanding of modern web development best practices.

@@ -3,7 +3,6 @@
 import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import { Advocate } from "@/interfaces/Advocate";
-import { isAdvocate } from "@/validator";
 
 export default function Home() {
   const [advocates, setAdvocates] = useState<Advocate[]>([]);
@@ -13,13 +12,19 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState<string>("");
 
   async function getAdvocates(){
-    let response = await axios("/api/advocates");
-    if (response.status === 200 && Array.isArray(response.data.data) && response.data.data.every(isAdvocate)) {
-      setAdvocates(response.data.data);
-    } else {
-      console.error("Invalid response data from API");
+    try {
+      const response = await axios("/api/advocates");
+      if (response.status === 200 && Array.isArray(response.data.data)) {
+        setAdvocates(response.data.data);
+        setError(null);
+      } else {
+        setAdvocates([]);
+        setError(response.data.error || "Invalid response data from API");
+      }
+    } catch (err: any) {
+      console.error("Error fetching advocates:", err);
       setAdvocates([]);
-      setError("Invalid response data from API");
+      setError(err.response?.data?.error || "Failed to fetch advocates");
     }
   }
 
