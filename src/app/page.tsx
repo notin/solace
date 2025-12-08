@@ -24,17 +24,15 @@ export default function Home() {
   const onChange = (e: any) => {
     const searchTerm = e.target.value;
 
-    // document.getElementById("search-term").innerHTML = searchTerm;
-
     console.log("filtering advocates...");
     const filteredAdvocates = advocates.filter((advocate) => {
       return (
-        advocate.firstName.includes(searchTerm) ||
-        advocate.lastName.includes(searchTerm) ||
-        advocate.city.includes(searchTerm) ||
-        advocate.degree.includes(searchTerm) ||
-        advocate.specialties.includes(searchTerm) ||
-        advocate.yearsOfExperience === parseInt(searchTerm)
+        advocate.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        advocate.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        advocate.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        advocate.degree.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        advocate.specialties.some((specialty) => specialty.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        advocate.yearsOfExperience.toString().includes(searchTerm)
       );
     });
 
@@ -62,54 +60,70 @@ export default function Home() {
     setFilteredAdvocates(sorted);
   };
 
+  function getAdvocateList() {
+    return filteredAdvocates.map((advocate: Advocate) => {
+      return (
+          <tr key={advocate.id}>
+            <td>{advocate.firstName}</td>
+            <td>{advocate.lastName}</td>
+            <td>{advocate.city}</td>
+            <td>{advocate.degree}</td>
+            <td>
+              {advocate.specialties.map((s: string) => (
+                  <div>{s}</div>
+              ))}
+            </td>
+            <td>{advocate.yearsOfExperience}</td>
+            <td>{advocate.phoneNumber}</td>
+          </tr>
+      );
+    });
+  }
+
+  function getFieldTitles() {
+    return <tr>
+      <th onClick={() => onClickSort("firstName")}>First Name</th>
+      <th onClick={() => onClickSort("lastName")}>Last Name</th>
+      <th onClick={() => onClickSort("city")}>City</th>
+      <th onClick={() => onClickSort("degree")}>Degree</th>
+      <th onClick={() => onClickSort("specialties")}>Specialties</th>
+      <th onClick={() => onClickSort("yearsOfExperience")}>Years of Experience</th>
+      <th onClick={() => onClickSort("phoneNumber")}>Phone Number</th>
+    </tr>;
+  }
+
+  function getAdvocateTable() {
+    if (filteredAdvocates.length === 0) {
+      return <p>No advocates found</p>;
+    } else {  
+      return <table>
+        <thead>
+        {getFieldTitles()}
+        </thead>
+        <tbody>
+        {getAdvocateList()}
+        </tbody>
+      </table>;
+    }
+  }
+
   return (
-    <main style={{ margin: "24px" }}>
+    <main style={{margin: "24px"}}>
       <h1>Solace Advocates</h1>
-      <br />
-      <br />
+      <br/>
+      <br/>
       <div>
         <p>Search</p>
         <p>
           Searching for: <span id="search-term"></span>
         </p>
-        <input style={{ border: "1px solid black" }} onChange={onChange} />
+        <input style={{border: "1px solid black"}} onChange={onChange}/>
         <button className={'p-5'} onClick={onClick}>Reset Search</button>
-      
+
       </div>
-      <br />
-      <br />
-      <table>
-        <thead>
-          <tr>
-            <th onClick={() => onClickSort("firstName")}>First Name</th>
-            <th onClick={() => onClickSort("lastName")}>Last Name</th>
-            <th onClick={() => onClickSort("city")}>City</th>
-            <th onClick={() => onClickSort("degree")}>Degree</th>
-            <th onClick={() => onClickSort("specialties")}>Specialties</th>
-            <th onClick={() => onClickSort("yearsOfExperience")}>Years of Experience</th>
-            <th onClick={() => onClickSort("phoneNumber")}>Phone Number</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredAdvocates.map((advocate :Advocate) => {
-            return (
-              <tr key ={advocate.id}>
-                <td>{advocate.firstName}</td>
-                <td>{advocate.lastName}</td>
-                <td>{advocate.city}</td>
-                <td>{advocate.degree}</td>
-                <td>
-                  {advocate.specialties.map((s: string) => (
-                    <div>{s}</div>
-                  ))}
-                </td>
-                <td>{advocate.yearsOfExperience}</td>
-                <td>{advocate.phoneNumber}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <br/>
+      <br/>
+      {getAdvocateTable()}
     </main>
   );
 }
