@@ -1,19 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import { Advocate } from "../app/interfaces/Advocate";
+import { isAdvocate } from "@/validator";
 
 export default function Home() {
   const [advocates, setAdvocates] = useState<Advocate[]>([]);
-  const [filteredAdvocates, setFilteredAdvocates] = useState<Advocate[]>([]);
   const [sortField, setSortField] = useState<keyof Advocate | null>(null);
   const [sortAsc, setSortAsc] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState<string>("");
 
   async function getAdvocates(){
     let response = await axios("/api/advocates");
-    setAdvocates(response.data.data);
-    setFilteredAdvocates(response.data.data);
+    if (response.status === 200 && Array.isArray(response.data.data) && response.data.data.every(isAdvocate)) {
+      setAdvocates(response.data.data);
+    } else {
+      console.error("Invalid response data from API");
+      setAdvocates([]);
+      setError("Invalid response data from API");
+    }
   }
 
   useEffect( () : void => {
@@ -21,43 +28,51 @@ export default function Home() {
     getAdvocates();
   }, []);
 
-  const onChange = (e: any) => {
-    const searchTerm = e.target.value;
+  // Memoized filtered and sorted advocates
+  const filteredAdvocates = useMemo(() => {
+    let result = advocates;
 
-    console.log("filtering advocates...");
-    const filteredAdvocates = advocates.filter((advocate) => {
-      return (
-        advocate.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        advocate.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        advocate.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        advocate.degree.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        advocate.specialties.some((specialty) => specialty.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        advocate.yearsOfExperience.toString().includes(searchTerm)
-      );
-    });
+    // Apply search filter
+    if (searchTerm) {
+      const lowerSearchTerm = searchTerm.toLowerCase();
+      result = result.filter((advocate) => {
+        return (
+          advocate.firstName.toLowerCase().includes(lowerSearchTerm) ||
+          advocate.lastName.toLowerCase().includes(lowerSearchTerm) ||
+          advocate.city.toLowerCase().includes(lowerSearchTerm) ||
+          advocate.degree.toLowerCase().includes(lowerSearchTerm) ||
+          advocate.specialties.some((specialty) => specialty.toLowerCase().includes(lowerSearchTerm)) ||
+          advocate.yearsOfExperience.toString().includes(searchTerm)
+        );
+      });
+    }
 
-    setFilteredAdvocates(filteredAdvocates);
+    // Apply sorting
+    if (sortField) {
+      result = [...result].sort((a, b) => {
+        const aVal = a[sortField] ?? "";
+        const bVal = b[sortField] ?? "";
+        if (aVal < bVal) return sortAsc ? -1 : 1;
+        if (aVal > bVal) return sortAsc ? 1 : -1;
+        return 0;
+      });
+    }
+
+    return result;
+  }, [advocates, searchTerm, sortField, sortAsc]);
+
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
   };
 
   const onClick = () => {
-    console.log(advocates);
-    setFilteredAdvocates(advocates);
+    setSearchTerm("");
   };
 
   const onClickSort = (field: keyof Advocate) => {
-    console.log("sorting advocates...");
     const ascending = sortField === field ? !sortAsc : true;
     setSortField(field);
     setSortAsc(ascending);
-    
-    const sorted = [...filteredAdvocates].sort((a, b) => {
-      const aVal = a[field] ?? "";
-      const bVal = b[field] ?? "";
-      if (aVal < bVal) return ascending ? -1 : 1;
-      if (aVal > bVal) return ascending ? 1 : -1;
-      return 0;
-    });
-    setFilteredAdvocates(sorted);
   };
 
   function getAdvocateList() {
@@ -69,8 +84,8 @@ export default function Home() {
             <td>{advocate.city}</td>
             <td>{advocate.degree}</td>
             <td>
-              {advocate.specialties.map((s: string) => (
-                  <div>{s}</div>
+              {advocate.specialties.map((s: string, index: number) => (
+                  <div key={index}>{s}</div>
               ))}
             </td>
             <td>{advocate.yearsOfExperience}</td>
@@ -93,6 +108,9 @@ export default function Home() {
   }
 
   function getAdvocateTable() {
+    if( error) {
+      return <p>{error}</p>;
+    } else {
     if (filteredAdvocates.length === 0) {
       return <p>No advocates found</p>;
     } else {  
@@ -104,22 +122,18 @@ export default function Home() {
         {getAdvocateList()}
         </tbody>
       </table>;
-    }
+    }}
   }
 
   return (
     <main style={{margin: "24px"}}>
-      <h1>Solace Advocates</h1>
+      <h1 className={'text-2xl font-bold'}>Solace Advocates</h1>
       <br/>
       <br/>
       <div>
-        <p>Search</p>
-        <p>
-          Searching for: <span id="search-term"></span>
-        </p>
-        <input style={{border: "1px solid black"}} onChange={onChange}/>
-        <button className={'p-5'} onClick={onClick}>Reset Search</button>
-
+        <input className={'p-2 border-2 border-black rounded-lg'} style={{border: "1px solid black"}} placeholder="Search for an advocate" onChange={onChange}/>
+        <button className={'p-2 border-2 border-black ml-6 rounded-lg'} onClick={onClick}>Reset Search</button>
+        <button className={'p-2 border-2 border-black ml-6 rounded-lg'} onClick={getAdvocates}>Refresh Data</button>
       </div>
       <br/>
       <br/>
