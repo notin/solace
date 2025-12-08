@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
-import { Advocate } from "../app/interfaces/Advocate";
+import { Advocate } from "@/interfaces/Advocate";
 import { isAdvocate } from "@/validator";
 
 export default function Home() {
