@@ -75,6 +75,12 @@ export default function Home() {
     setSortAsc(ascending);
   };
 
+  // Format phone numbers
+  const formatPhoneNumber = (num: number) => {
+    const str = num.toString();
+    return `(${str.slice(0,3)}) ${str.slice(3,6)}-${str.slice(6)}`;
+  };
+
   function getAdvocateList() {
     return filteredAdvocates.map((advocate: Advocate) => {
       return (
@@ -89,7 +95,7 @@ export default function Home() {
               ))}
             </td>
             <td>{advocate.yearsOfExperience}</td>
-            <td>{advocate.phoneNumber}</td>
+            <td>{formatPhoneNumber(advocate.phoneNumber)}</td>
           </tr>
       );
     });
@@ -97,13 +103,13 @@ export default function Home() {
 
   function getFieldTitles() {
     return <tr>
-      <th onClick={() => onClickSort("firstName")}>First Name</th>
-      <th onClick={() => onClickSort("lastName")}>Last Name</th>
-      <th onClick={() => onClickSort("city")}>City</th>
-      <th onClick={() => onClickSort("degree")}>Degree</th>
-      <th onClick={() => onClickSort("specialties")}>Specialties</th>
-      <th onClick={() => onClickSort("yearsOfExperience")}>Years of Experience</th>
-      <th onClick={() => onClickSort("phoneNumber")}>Phone Number</th>
+      <th className={'p-2'} onClick={() => onClickSort("firstName")}>First Name</th>
+      <th className={'p-2'} onClick={() => onClickSort("lastName")}>Last Name</th>
+      <th className={'p-2'} onClick={() => onClickSort("city")}>City</th>
+      <th className={'p-2'} onClick={() => onClickSort("degree")}>Degree</th>
+      <th className={'p-2'} onClick={() => onClickSort("specialties")}>Specialties</th>
+      <th className={'p-2'} onClick={() => onClickSort("yearsOfExperience")}>Years of Experience</th>
+      <th className={'p-2'} onClick={() => onClickSort("phoneNumber")}>Phone Number</th>
     </tr>;
   }
 
@@ -126,7 +132,7 @@ export default function Home() {
   }
 
   return (
-    <main style={{margin: "24px"}}>
+    <main className={'m-10'}>
       <h1 className={'text-2xl font-bold'}>Solace Advocates</h1>
       <br/>
       <br/>

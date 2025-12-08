@@ -1,4 +1,4 @@
-const postgres = require("postgres");
+import postgres from "postgres";
 import { advocateData } from "./advocates";
 
 const runSeed = async () => {
