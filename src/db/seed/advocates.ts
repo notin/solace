@@ -1,5 +1,6 @@
 import db from "..";
 import { advocates } from "../schema";
+import {Advocate} from "@/interfaces/Advocate";
 
 const specialties = [
   "Bipolar",
@@ -37,7 +38,7 @@ const randomSpecialty = () => {
   return [random1, random2];
 };
 
-const advocateData = [
+const advocateData : Array<Advocate> = [
   {
     firstName: "John",
     lastName: "Doe",
