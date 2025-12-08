@@ -65,6 +65,8 @@ const formatPhoneNumber = (num: number) => {
 - **Reset Search button**: Quick way to clear search filters
 - **Empty state handling**: Shows "No advocates found" when appropriate
 - **Error display**: Clear error messages for users
+- **Loading indicator**: Visual feedback with spinner and message during data fetching
+- **Disabled states**: Form controls are disabled during loading to prevent conflicting actions
 
 ### Backend & API Quality
 
@@ -117,12 +119,13 @@ The application is **fully functional** and demonstrates:
 2. **Type Safety**: End-to-end type safety from database to UI
 3. **API-Layer Validation**: Validation performed at the API boundary for better security and data integrity
 4. **Error Handling**: Proper error handling at multiple layers with appropriate HTTP status codes
-5. **User Experience**: Polished UI with formatting and interactive features
+5. **User Experience**: Polished UI with formatting, interactive features, and loading states
 6. **Code Quality**: Clean, maintainable, and well-organized code
 7. **Modern Practices**: Uses current best practices for Next.js and React
 8. **Architectural Best Practices**: Validation at the API layer ensures single source of truth and better security
+9. **Loading States**: Visual feedback during data fetching improves perceived performance
 
-The codebase shows **strong engineering practices** and attention to detail. The implementation of phone number formatting, comprehensive search, proper memoization, and API-layer validation demonstrates thoughtful consideration of both functionality, performance, and security.
+The codebase shows **strong engineering practices** and attention to detail. The implementation of phone number formatting, comprehensive search, proper memoization, API-layer validation, and loading states demonstrates thoughtful consideration of both functionality, performance, security, and user experience.
 
 **Recent Architectural Improvement**: Validation has been moved to the API layer, following best practices for Next.js applications where the API and UI are in the same project. This provides:
 - **Single source of truth**: Validation logic centralized at the API boundary
@@ -140,8 +143,10 @@ The following suggestions are **optional improvements** that could further enhan
 ### Frontend Enhancements
 
 #### Loading States
-- Consider adding a loading indicator while fetching data
-- Would improve perceived performance and user feedback
+- ✅ **Already implemented**: Loading indicator with spinner animation and message
+- ✅ **Already implemented**: Form controls disabled during loading
+- ✅ **Already implemented**: Button text changes to "Loading..." during fetch
+- ✅ **Already implemented**: Loading state properly managed with initial state and cleanup
 
 #### Sorting Improvements
 - The sorting implementation could be enhanced for array fields (specialties)
@@ -233,10 +238,11 @@ The application is **production-ready** and functional. The enhancement opportun
 
 **Key Strengths:**
 -  Type-safe, well-structured code
--  Excellent user experience features
+-  Excellent user experience features (loading states, search, sorting)
 -  Proper error handling and validation at the API layer
 -  Performance optimizations (memoization)
 -  Clean, maintainable architecture
 -  API-layer validation for better security and data integrity
+-  Visual feedback and loading indicators for better perceived performance
 
 The work demonstrates strong technical skills and understanding of modern web development best practices.

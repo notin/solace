@@ -10,8 +10,10 @@ export default function Home() {
   const [sortAsc, setSortAsc] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(true);
 
   async function getAdvocates(){
+    setLoading(true);
     try {
       const response = await axios("/api/advocates");
       if (response.status === 200 && Array.isArray(response.data.data)) {
@@ -25,6 +27,8 @@ export default function Home() {
       console.error("Error fetching advocates:", err);
       setAdvocates([]);
       setError(err.response?.data?.error || "Failed to fetch advocates");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -119,21 +123,32 @@ export default function Home() {
   }
 
   function getAdvocateTable() {
-    if( error) {
-      return <p>{error}</p>;
-    } else {
+    if (loading) {
+      return (
+        <div className="flex items-center justify-center p-8">
+          <div className="flex flex-col items-center gap-2">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-black"></div>
+            <p className="text-gray-600">Loading advocates...</p>
+          </div>
+        </div>
+      );
+    }
+    if (error) {
+      return <p className="text-red-600">{error}</p>;
+    }
     if (filteredAdvocates.length === 0) {
       return <p>No advocates found</p>;
-    } else {  
-      return <table>
+    }
+    return (
+      <table>
         <thead>
         {getFieldTitles()}
         </thead>
         <tbody>
         {getAdvocateList()}
         </tbody>
-      </table>;
-    }}
+      </table>
+    );
   }
 
   return (
@@ -142,9 +157,11 @@ export default function Home() {
       <br/>
       <br/>
       <div>
-        <input className={'p-2 border-2 border-black rounded-lg'} style={{border: "1px solid black"}} placeholder="Search for an advocate" onChange={onChange}/>
-        <button className={'p-2 border-2 border-black ml-6 rounded-lg'} onClick={onClick}>Reset Search</button>
-        <button className={'p-2 border-2 border-black ml-6 rounded-lg'} onClick={getAdvocates}>Refresh Data</button>
+        <input className={'p-2 border-2 border-black rounded-lg'} style={{border: "1px solid black"}} placeholder="Search for an advocate" onChange={onChange} disabled={loading}/>
+        <button className={'p-2 border-2 border-black ml-6 rounded-lg'} onClick={onClick} disabled={loading}>Reset Search</button>
+        <button className={'p-2 border-2 border-black ml-6 rounded-lg'} onClick={getAdvocates} disabled={loading}>
+          {loading ? "Loading..." : "Refresh Data"}
+        </button>
       </div>
       <br/>
       <br/>
