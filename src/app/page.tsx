@@ -1,5 +1,6 @@
 import { advocateData } from "../db/seed/advocates";
 import AdvocateList from "../components/AdvocateList";
+import { HydrateAtoms } from "../components/HydrateAtoms";
 
 export default async function Home() {
   // In a real Next.js application, Server Components allow you to fetch data directly 
@@ -13,7 +14,9 @@ export default async function Home() {
       <h1>Solace Advocates</h1>
       <br />
       <br />
-      <AdvocateList initialAdvocates={data} />
+      <HydrateAtoms initialAdvocates={data}>
+        <AdvocateList />
+      </HydrateAtoms>
     </main>
   );
 }

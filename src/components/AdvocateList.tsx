@@ -1,43 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useAtom, useAtomValue } from "jotai";
+import { advocatesAtom, searchTermAtom } from "../store/atoms";
 
-interface Advocate {
-  firstName: string;
-  lastName: string;
-  city: string;
-  degree: string;
-  specialties: string[];
-  yearsOfExperience: number;
-  phoneNumber: number;
-}
-
-export default function AdvocateList({ initialAdvocates }: { initialAdvocates: Advocate[] }) {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filteredAdvocates, setFilteredAdvocates] = useState<Advocate[]>(initialAdvocates);
+export default function AdvocateList() {
+  const advocates = useAtomValue(advocatesAtom);
+  const [searchTerm, setSearchTerm] = useAtom(searchTermAtom);
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const term = e.target.value;
-    setSearchTerm(term);
-
-    const filtered = initialAdvocates.filter((advocate) => {
-      return (
-        advocate.firstName.toLowerCase().includes(term.toLowerCase()) ||
-        advocate.lastName.toLowerCase().includes(term.toLowerCase()) ||
-        advocate.city.toLowerCase().includes(term.toLowerCase()) ||
-        advocate.degree.toLowerCase().includes(term.toLowerCase()) ||
-        advocate.specialties.some((s) => s.toLowerCase().includes(term.toLowerCase())) ||
-        String(advocate.yearsOfExperience).toLowerCase().includes(term.toLowerCase())
-      );
-    });
-
-    setFilteredAdvocates(filtered);
+    setSearchTerm(e.target.value);
   };
 
   const onReset = () => {
     setSearchTerm("");
-    setFilteredAdvocates(initialAdvocates);
   };
+
+  // Compute the filtered list on the fly based on the Jotai atoms
+  const filteredAdvocates = advocates.filter((advocate) => {
+    if (!searchTerm) return true;
+    const term = searchTerm.toLowerCase();
+    
+    return (
+      advocate.firstName.toLowerCase().includes(term) ||
+      advocate.lastName.toLowerCase().includes(term) ||
+      advocate.city.toLowerCase().includes(term) ||
+      advocate.degree.toLowerCase().includes(term) ||
+      advocate.specialties.some((s) => s.toLowerCase().includes(term)) ||
+      String(advocate.yearsOfExperience).toLowerCase().includes(term)
+    );
+  });
 
   return (
     <>
